@@ -1,0 +1,119 @@
+
+{% extends "base.html" %}
+
+{% block title %}Bookings - EMP{% endblock %}
+
+{% block content %}
+
+<h2>
+    {% if session.get('role') == 'admin' %}
+        All Examination Bookings
+    {% elif session.get('role') == 'examiner' %}
+        Student Bookings
+    {% else %}
+        My Examination Bookings
+    {% endif %}
+</h2>
+
+{% if session.get('role') == 'admin' %}
+<form method="GET" action="{{ url_for('admin_bookings') }}">
+    <label>Search by student name, booking ID or examination</label>
+    <input type="text" name="search" value="{{ search or '' }}">
+    <button type="submit">Search</button>
+    <a href="{{ url_for('admin_bookings') }}">Clear</a>
+</form>
+{% endif %}
+
+{% if bookings %}
+<table>
+    <tr>
+        {% if session.get('role') != 'student' %}
+        <th>Student</th>
+        {% endif %}
+
+        <th>Examination</th>
+        <th>Course</th>
+        <th>Examiner</th>
+        <th>Start Time</th>
+        <th>End Time</th>
+        <th>Status</th>
+
+        {% if session.get('role') != 'admin' %}
+        <th>Action</th>
+        {% else %}
+        <th>Admin Actions</th>
+        {% endif %}
+    </tr>
+
+    {% for booking in bookings %}
+    <tr>
+
+        {% if session.get('role') != 'student' %}
+        <td>{{ booking.student_name }}</td>
+        {% endif %}
+
+        <td>{{ booking.exam_name }}</td>
+        <td>{{ booking.course_code }}</td>
+        <td>{{ booking.examiner_name }}</td>
+        <td>{{ booking.start_time }}</td>
+        <td>{{ booking.end_time }}</td>
+        <td>{{ booking.status }}</td>
+
+        {% if session.get('role') == 'student' %}
+        <td>
+            {% if booking.status == 'booked' %}
+            <form method="POST"
+                  action="{{ url_for('cancel_booking',
+                                     booking_id=booking.booking_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit">Cancel Booking</button>
+            </form>
+            {% else %}
+            -
+            {% endif %}
+        </td>
+
+        {% elif session.get('role') == 'examiner' %}
+        <td>
+            {% if booking.status == 'booked' %}
+            <a href="{{ url_for('evaluate_student', booking_id=booking.booking_id) }}">Evaluate Student</a>
+            {% else %}-{% endif %}
+        </td>
+        {% else %}
+        <td>
+            {% if booking.status == 'booked' %}
+            <form method="POST" action="{{ url_for('admin_reschedule_booking', booking_id=booking.booking_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <select name="slot_id" required>
+                    <option value="">Choose another slot</option>
+                    {% for slot in available_slots %}
+                    {% if slot.slot_id != booking.slot_id %}
+                    <option value="{{ slot.slot_id }}">{{ slot.start_time }} - {{ slot.end_time }}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+                <button type="submit">Reschedule</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin_reassign_slot', slot_id=booking.slot_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <select name="examiner_id" required>
+                    <option value="">Choose examiner</option>
+                    {% for examiner in approved_examiners %}
+                    <option value="{{ examiner.user_id }}">{{ examiner.full_name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Reassign Examiner</button>
+            </form>
+            {% else %}-{% endif %}
+        </td>
+        {% endif %}
+
+    </tr>
+    {% endfor %}
+</table>
+
+{% else %}
+<p>No bookings found.</p>
+{% endif %}
+
+{% endblock %}

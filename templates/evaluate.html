@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+
+{% block title %}Evaluate Student - EMP{% endblock %}
+
+{% block content %}
+
+<h2>Evaluate Student</h2>
+
+<div class="form-container">
+    <p><strong>Student:</strong> {{ booking.student_name }}</p>
+    <p><strong>Examination:</strong> {{ booking.exam_name }}</p>
+    <p><strong>Maximum Marks:</strong> {{ booking.total_marks }}</p>
+</div>
+
+{% if rubrics %}
+
+<form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <h3>Evaluation Criteria</h3>
+
+    {% for rubric in rubrics %}
+
+    <div class="form-container">
+        <label>
+            {{ rubric.criterion_name }}
+            (Maximum: {{ rubric.max_marks }})
+        </label>
+
+        <p>{{ rubric.criterion_description or '' }}</p>
+
+        <input type="number"
+               name="marks_{{ rubric.rubric_id }}"
+               min="0"
+               max="{{ rubric.max_marks }}"
+               step="0.01"
+               value="{{ existing_scores.get(rubric.rubric_id, 0) }}"
+               required>
+    </div>
+
+    {% endfor %}
+
+    <label>Remarks</label>
+    <textarea name="remarks">{% if existing_evaluation %}{{ existing_evaluation.remarks or '' }}{% endif %}</textarea>
+
+    <button type="submit">Save Evaluation</button>
+
+</form>
+
+{% else %}
+<p>No evaluation criteria have been configured for this examination.</p>
+{% endif %}
+
+{% if existing_evaluation and not existing_evaluation.is_published %}
+<form method="POST"
+      action="{{ url_for('publish_evaluation',
+                         evaluation_id=existing_evaluation.evaluation_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <button type="submit">Publish Result</button>
+</form>
+{% endif %}
+
+{% endblock %}

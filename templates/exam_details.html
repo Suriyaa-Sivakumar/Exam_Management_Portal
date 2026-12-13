@@ -1,0 +1,182 @@
+
+{% extends "base.html" %}
+
+{% block title %}Examination Details - EMP{% endblock %}
+
+{% block content %}
+
+<h2>{{ exam.exam_name }}</h2>
+
+<div class="form-container">
+    <p><strong>Course:</strong> {{ exam.course_code }} - {{ exam.course_name }}</p>
+    <p><strong>Type:</strong> {{ exam.exam_type }}</p>
+    <p><strong>Description:</strong> {{ exam.description or '-' }}</p>
+    <p><strong>Duration:</strong> {{ exam.duration_minutes }} minutes</p>
+    <p><strong>Total Marks:</strong> {{ exam.total_marks }}</p>
+    <p><strong>Status:</strong> {{ exam.status }}</p>
+</div>
+
+
+{% if session.get('role') == 'admin' %}
+
+<h3>Update Examination Status</h3>
+
+<form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="update_status">
+
+    <label>Examination Status</label>
+
+    <select name="status" required>
+        <option value="draft" {% if exam.status == 'draft' %}selected{% endif %}>
+            Draft
+        </option>
+
+        <option value="slot_creation" {% if exam.status == 'slot_creation' %}selected{% endif %}>
+            Slot Creation
+        </option>
+
+        <option value="booking_open" {% if exam.status == 'booking_open' %}selected{% endif %}>
+            Booking Open
+        </option>
+
+        <option value="closed" {% if exam.status == 'closed' %}selected{% endif %}>
+            Closed
+        </option>
+
+        <option value="completed" {% if exam.status == 'completed' %}selected{% endif %}>
+            Completed
+        </option>
+    </select>
+
+    <button type="submit">Update Status</button>
+</form>
+
+
+<h3>Add Evaluation Rubric</h3>
+
+<form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="add_rubric">
+
+    <label>Criterion Name</label>
+    <input type="text" name="criterion_name" required>
+
+    <label>Description</label>
+    <textarea name="criterion_description"></textarea>
+
+    <label>Maximum Marks</label>
+    <input type="number" name="max_marks" min="0.01" step="0.01" required>
+
+    <button type="submit">Add Criterion</button>
+</form>
+
+
+<h3>Evaluation Criteria</h3>
+
+{% if rubrics %}
+<table>
+    <tr>
+        <th>Criterion</th>
+        <th>Description</th>
+        <th>Maximum Marks</th>
+    </tr>
+
+    {% for rubric in rubrics %}
+    <tr>
+        <td>{{ rubric.criterion_name }}</td>
+        <td>{{ rubric.criterion_description or '-' }}</td>
+        <td>{{ rubric.max_marks }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No evaluation criteria added yet.</p>
+{% endif %}
+
+
+<h3>Assign Examiner</h3>
+
+<form method="POST" action="{{ url_for('assign_examiner', exam_id=exam.exam_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <label>Select Examiner</label>
+
+    <select name="examiner_id" required>
+        <option value="">Select Examiner</option>
+
+        {% for examiner in available_examiners %}
+        <option value="{{ examiner.user_id }}">
+            {{ examiner.full_name }} - {{ examiner.email }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Assign Examiner</button>
+</form>
+
+
+<h3>Assigned Examiners</h3>
+
+{% if assigned_examiners %}
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+    </tr>
+
+    {% for examiner in assigned_examiners %}
+    <tr>
+        <td>{{ examiner.full_name }}</td>
+        <td>{{ examiner.email }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No examiners assigned yet.</p>
+{% endif %}
+
+
+{% elif session.get('role') == 'student' %}
+
+<h3>Available Examination Slots</h3>
+
+{% if exam.status == 'booking_open' %}
+
+    {% if slots %}
+    <table>
+        <tr>
+            <th>Examiner</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Capacity</th>
+            <th>Action</th>
+        </tr>
+
+        {% for slot in slots %}
+        <tr>
+            <td>{{ slot.examiner_name }}</td>
+            <td>{{ slot.start_time }}</td>
+            <td>{{ slot.end_time }}</td>
+            <td>{{ slot.capacity }}</td>
+            <td>
+                <form method="POST"
+                      action="{{ url_for('book_slot', slot_id=slot.slot_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit">Book Slot</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No available slots at the moment.</p>
+    {% endif %}
+
+{% else %}
+<p>Booking is not currently open for this examination.</p>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}

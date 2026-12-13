@@ -1,0 +1,59 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Examiners - EMP{% endblock %}
+
+{% block content %}
+
+<h2>Manage Examiners</h2>
+
+{% if examiners %}
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Qualification</th>
+        <th>Specialization</th>
+        <th>Experience</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for examiner in examiners %}
+    <tr>
+        <td>{{ examiner.full_name }}</td>
+        <td>{{ examiner.email }}</td>
+        <td>{{ examiner.qualification or '-' }}</td>
+        <td>{{ examiner.specialization or '-' }}</td>
+        <td>{{ examiner.experience_years }} years</td>
+        <td>{{ examiner.approval_status }}</td>
+        <td>
+            {% if examiner.approval_status != 'approved' %}
+            <form method="POST"
+                  action="{{ url_for('update_examiner_status',
+                                     examiner_id=examiner.user_id,
+                                     action='approve') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit">Approve</button>
+            </form>
+            {% endif %}
+
+            {% if examiner.approval_status != 'rejected' %}
+            <form method="POST"
+                  action="{{ url_for('update_examiner_status',
+                                     examiner_id=examiner.user_id,
+                                     action='reject') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit">Reject</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% else %}
+<p>No examiner registrations found.</p>
+{% endif %}
+
+{% endblock %}

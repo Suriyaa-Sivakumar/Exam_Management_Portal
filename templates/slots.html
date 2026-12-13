@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Slots - EMP{% endblock %}
+
+{% block content %}
+
+<h2>Manage Examination Slots</h2>
+
+<div class="form-container">
+    <h3>Create New Slot</h3>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label>Examination</label>
+
+        <select name="exam_id" required>
+            <option value="">Select Examination</option>
+
+            {% for exam in exams %}
+            {% if exam.status == 'slot_creation' %}
+            <option value="{{ exam.exam_id }}">
+                {{ exam.exam_name }}
+            </option>
+            {% endif %}
+            {% endfor %}
+        </select>
+
+        <label>Slot Start Time</label>
+        <input type="datetime-local" name="start_time" required>
+
+        <label>Slot End Time</label>
+        <input type="datetime-local" name="end_time" required>
+
+        <label>Student Capacity</label>
+        <input type="number" name="capacity" min="1" required>
+
+        <button type="submit">Create Slot</button>
+    </form>
+</div>
+
+<h3>My Slots</h3>
+
+{% if slots %}
+<table>
+    <tr>
+        <th>Examination</th>
+        <th>Start Time</th>
+        <th>End Time</th>
+        <th>Capacity</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for slot in slots %}
+    <tr>
+        <td>{{ slot.exam_name }}</td>
+        <td>{{ slot.start_time }}</td>
+        <td>{{ slot.end_time }}</td>
+        <td>{{ slot.capacity }}</td>
+        <td>{{ slot.status }}</td>
+        <td>
+            {% if slot.status == 'available' %}
+            <form method="POST" action="{{ url_for('edit_examiner_slot', slot_id=slot.slot_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="datetime-local" name="start_time" value="{{ slot.start_time }}" required>
+                <input type="datetime-local" name="end_time" value="{{ slot.end_time }}" required>
+                <input type="number" name="capacity" min="1" value="{{ slot.capacity }}" required>
+                <button type="submit">Save Changes</button>
+            </form>
+            {% endif %}
+            {% if slot.status != 'cancelled' and slot.status != 'completed' %}
+            <form method="POST"
+                  action="{{ url_for('cancel_examiner_slot',
+                                     slot_id=slot.slot_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit">Cancel Slot</button>
+            </form>
+            {% else %}
+            -
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% else %}
+<p>You have not created any slots yet.</p>
+{% endif %}
+
+{% endblock %}

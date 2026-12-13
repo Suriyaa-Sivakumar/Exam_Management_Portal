@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Profile - EMP{% endblock %}
+
+{% block content %}
+
+<h2>My Examiner Profile</h2>
+
+<div class="form-container">
+       <p><strong>Name:</strong> {{ profile.full_name }}</p>
+       <p><strong>Email:</strong> {{ profile.email }}</p>
+       <p><strong>Approval Status:</strong> {{ profile.approval_status }}</p>
+
+       <form method="POST">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+              <label>Qualification</label>
+              <input type="text" name="qualification" value="{{ profile.qualification or '' }}" required>
+
+              <label>Specialization</label>
+              <input type="text" name="specialization" value="{{ profile.specialization or '' }}" required>
+
+              <label>Years of Experience</label>
+              <input type="number" name="experience_years" min="0" value="{{ profile.experience_years }}" required>
+
+              <button type="submit">Update Profile</button>
+       </form>
+</div>
+
+{% endblock %}

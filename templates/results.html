@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}My Examination Results{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Examination Results</h1>
+        <p class="text-muted">Official published evaluation reports and performance feedback</p>
+    </div>
+</div>
+
+{% if results %}
+    {% for r in results %}
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 style="font-size: 1.15rem;">{{ r['course_code'] }}: {{ r['exam_name'] }}</h2>
+                    <span class="text-muted" style="font-size: 0.85rem;">{{ r['course_name'] }} &bull; Type: <strong>{{ r['exam_type'] }}</strong></span>
+                </div>
+                <div>
+                    <span class="badge badge-approved" style="font-size: 0.95rem; padding: 0.4rem 0.8rem;">
+                        Score: <strong>{{ r['total_marks_awarded'] }}</strong> / {{ r['total_marks'] }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="details-grid" style="margin-bottom: 1rem;">
+                    <div class="detail-item">
+                        <div class="detail-label">Evaluator</div>
+                        <div class="detail-value">{{ r['examiner_name'] }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Exam Slot Time</div>
+                        <div class="detail-value" style="font-size: 0.85rem;">{{ r['start_time'] }} to {{ r['end_time'] }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Result Published At</div>
+                        <div class="detail-value" style="font-size: 0.85rem;">{{ r['submitted_at'] }}</div>
+                    </div>
+                </div>
+
+                <!-- Rubric Breakdown Table -->
+                <h4 style="margin: 1rem 0 0.5rem 0; font-size: 0.95rem; color: var(--primary-color);">Criterion-Wise Performance Breakdown</h4>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Criterion</th>
+                                <th>Description</th>
+                                <th>Max Marks</th>
+                                <th>Marks Awarded</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for score in r['scores'] %}
+                                <tr>
+                                    <td><strong>{{ score['criterion_name'] }}</strong></td>
+                                    <td><small>{{ score['criterion_description'] or '-' }}</small></td>
+                                    <td>{{ score['max_marks'] }}</td>
+                                    <td><strong class="text-success">{{ score['marks_awarded'] }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Remarks -->
+                <div style="margin-top: 1rem;">
+                    <label><strong>Examiner Feedback / Remarks:</strong></label>
+                    <div style="background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 0.85rem 1rem; font-style: italic;">
+                        {{ r['remarks'] or 'No qualitative remarks provided.' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="card-body" style="text-align: center; padding: 3rem 1rem;">
+            <p class="text-muted" style="font-size: 1.1rem; margin-bottom: 1rem;">No published examination results available yet.</p>
+            <p class="text-muted">Results become visible here as soon as your assigned examiner concludes evaluation and publishes your score.</p>
+            <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary" style="margin-top: 1rem;">Back to Dashboard</a>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

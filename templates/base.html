@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Examination Management Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Examination Management Portal</h1>
+
+        {% if session.get('user_id') %}
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+            {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin_courses') }}">Courses</a>
+                <a href="{{ url_for('admin_exams') }}">Examinations</a>
+                <a href="{{ url_for('admin_examiners') }}">Examiners</a>
+                <a href="{{ url_for('admin_bookings') }}">Bookings</a>
+
+            {% elif session.get('role') == 'examiner' %}
+                <a href="{{ url_for('examiner_slots') }}">My Slots</a>
+                <a href="{{ url_for('examiner_bookings') }}">Student Bookings</a>
+                <a href="{{ url_for('examiner_profile') }}">My Profile</a>
+
+            {% elif session.get('role') == 'student' %}
+                <a href="{{ url_for('student_exams') }}">Examinations</a>
+                <a href="{{ url_for('student_bookings') }}">My Bookings</a>
+                <a href="{{ url_for('student_results') }}">My Results</a>
+            {% endif %}
+
+            <span>Welcome, {{ session.get('full_name') }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+        {% endif %}
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>Examination Management Portal | MAD-I Project</p>
+    </footer>
+
+</body>
+</html>
